@@ -66,7 +66,7 @@ class TrabajadorController extends BaseController
         $getPage = $_GET;
         unset($getPage['page']);
         $data['queryParamsPage'] = http_build_query($getPage);
-        $this->view->showViews(array('templates/header.view.php', 'trabajadores.view.php', 'templates/footer.view.php'), $data);
+        $this->view->showViews(array('templates/header.view.php', 'viewPrueba.view.php', 'templates/footer.view.php'), $data);
     }
 
     public function new(array $input = [], array $errores = []): void

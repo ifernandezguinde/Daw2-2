@@ -125,11 +125,10 @@
                                 $queryParams
                         );
                         ?>
+                    </tr>
                         <tbody>
                         <?php
-                        foreach ($trabajadores
-
-                        as $trabajador) {
+                        foreach ($trabajadores as $trabajador) {
                         ?>
                     <tr class="<?php echo $trabajador['activo'] ? '' : 'table-danger'; ?>">
                         <td><?php echo $trabajador['username'] ?></td>
