@@ -1,0 +1,134 @@
+Vamos a realizar un listado de xogadores que soporte filtros, orden y paginación. En la entrega sólo se entregará la carpeta app y el fichero .env. No se valorarán cambios en otros archivos o carpetas. Se evaluará teniendo como base la base de datos importada.
+
+>>>>>>>>>>>>>>>>> Demo funcionamiento <<<<<<<<<<<<<<<<<<<<
+Paso 0
+
+Abre el proyecto. Bájate las dependencias del composer.
+Paso 1
+
+Pon como PROJECT_NAME en el .env raíz $nombrePrimerApellido.
+Paso 2
+
+Conecta tu aplicación a la base de datos. Define los campos de la conexión en el fichero .env sabiendo que:
+
+    La base de datos se llama baloncesto
+    Se encuentra en un servidor llamado mysql
+    Credenciales de acceso:
+        usuario: admin
+        password: daw2pass
+
+Tablas implicadas
+
+El listado trabaja con las siguientes tablas de la base de datos:
+
+xogador: jugadores de la liga (245 registros).
+Campo 	Tipo 	Descripción
+numero_licencia 	smallint 	Clave primaria. Número de licencia del jugador.
+codigo_equipo 	char(4) 	Equipo en el que juega. Clave foránea a equipo.codigo. Nunca es nulo.
+numero 	tinyint unsigned 	Dorsal del jugador.
+nome 	char(30) 	Nombre del jugador con el formato "Apellido, Nombre".
+posicion 	char(1) 	Código de una letra con la posición del jugador (ver tabla de posiciones más abajo).
+nacionalidade 	char(3) 	Código de la nacionalidad del jugador. Clave foránea a nacionalidade.codigo. Puede ser NULL.
+ficha 	char(3) 	Tipo de ficha (JFL, EUR, EXT, COT). No se usa en este listado.
+estatura 	decimal(3,2) 	Estatura en metros (por ejemplo 2.05).
+data_nacemento 	date 	Fecha de nacimiento (formato de base de datos Y-m-d).
+temporadas 	tinyint unsigned 	Número de temporadas que lleva el jugador en la liga.
+
+equipo: equipos de la liga (18 registros).
+Campo 	Tipo 	Descripción
+codigo 	char(4) 	Clave primaria. Código del equipo (ESTU, BARC, BASK...).
+nome_club 	varchar(80) 	Nombre oficial del club (por ejemplo "F.C. Barcelona").
+nome_equipo 	varchar(80) 	Nombre comercial del equipo. No se usa en este listado.
+pavillon, capacidade_pavillon, web 	- 	Datos del pabellón y web del club. No se usan en este listado.
+
+nacionalidade: países (240 registros).
+Campo 	Tipo 	Descripción
+codigo 	char(3) 	Clave primaria. Código del país (ESP, USA, FRA...).
+nome 	varchar(80) 	Nombre del país (España, Estados Unidos, Francia...).
+
+Posiciones: no existe una tabla de posiciones en la base de datos. El campo xogador.posicion guarda una letra y la equivalencia con su nombre es la siguiente:
+Código (xogador.posicion) 	Nombre a mostrar
+B 	Base
+E 	Escolta
+A 	Alero
+F 	Ala-pívot
+P 	Pívot
+
+Esta equivalencia la debes definir en tu código (por ejemplo, como una constante del modelo de xogadores) y utilizarla tanto para mostrar el nombre de la posición en el listado como para rellenar el select del filtro.
+
+Realización del listado
+
+El listado se cargará en la ruta /xogadores
+
+Dispones de una demo visual en la ruta /demo-xogadores. El html de dicha vista se encuentra en /app/Views/demo-xogadores.view.php
+
+Es obligatorio utilizar mecanismos de separación de código siguiendo un modelo MVC. Las consultas a cada tabla se harán en modelos diferentes. Es necesario que el código de cada Modelo o controlador realizado albergue sólo funciones relacionadas con su unidad de negocio (hasta -3 ptos si no se cumple).
+
+El listado mostrar los siguientes campos (2,25 puntos + 0,5 opcionales):
+
+Cada campo bien mostrado suma (+0.25 ptos)
+
+    Licencia (xogador.numero_licencia)
+    Nombre (xogador.nome)
+    Dorsal (xogador.numero)
+    Club (equipo.nome_club)
+    Posición (xogador.posicion). Se muestra el nombre de la posición (Base, Escolta...) y no la letra almacenada en la base de datos.
+    Nacionalidade (nacionalidade.nome). Hay jugadores que no tienen nacionalidad. Esos jugadores deben verse también en el listado (revisa el vídeo de demo y fíjate en Clark, Daniel)
+    Estatura (xogador.estatura)
+    Fecha de nacimiento (xogador.data_nacemento). Se debe mostrar con el formato d/m/Y (por ejemplo 24/11/1990). El cambio de formato no debe afectar a la ordenación: al ordenar por esta columna los jugadores deben quedar ordenados por fecha, no alfabéticamente por el texto mostrado.
+    Temporadas (xogador.temporadas)
+
+Opcional: Si el listado resultante no tiene registros que cumplan los requisitos, no mostramos una tabla si no que mostramos un div como el siguiente. (0,5 puntos)
+
+Código del div:
+
+<div class="col-12">
+    <div class="callout callout-warning">
+        <h5>No existen jugadores que cumplan los requisitos</h5>
+        <p>Realice otra búsqueda o reinicie el listado para ver resultados.</p>
+    </div>
+</div>
+
+El listado debe soportar los siguientes filtros (4,25 puntos):
+
+    Nombre: Busca jugadores que contengan el texto pasado en su campo xogador.nome. (0,25 puntos)
+    Club: Busca jugadores cuyo club contenga el texto pasado en el campo equipo.nome_club. Por ejemplo, si escribimos "barcelona" se mostrarán los jugadores del F.C. Barcelona. (0,5 puntos)
+    Estatura (min/max): Permite buscar jugadores por estatura. Formato del número americano (separador decimal es un punto). Se comprueba que recibimos un int o un float (si no se ignora). Si se rellena min estatura, la estatura del jugador debe ser mayor o igual que la pasada como parámetro. Si se recibe max y se corresponde con un int o un float se comprueba que la estatura es menor o igual que max. Si se han pasado ambos parámetros y ambos son un int o un float, seleccionamos los que cumplan ambos requisitos. (1 pto)
+    Edad (min/max): Permite buscar jugadores por su edad. La edad no es un campo de la tabla, se calcula a partir del campo xogador.data_nacemento:
+
+    TIMESTAMPDIFF(YEAR, x.data_nacemento, CURRENT_DATE)
+
+    Se comprueba que recibimos un int (si no recibimos un int se ignora). Si se rellena min edad, la edad del jugador debe ser mayor o igual que el pasado como parámetro. Si se recibe max y es un int se comprueba que la edad es menor o igual que max. Si se han pasado ambos parámetros y ambos son int, seleccionamos los que cumplan ambos requisitos. Recuerda que la edad es un dato calculado y en el where no puedes referenciar un alias del select: debes usar la expresión completa o meterla en el from. (1 pto)
+    Nacionalidade: Filtra por la nacionalidad del jugador (xogador.nacionalidade). Se trata de un select simple que se rellena con el contenido de la tabla nacionalidade ordenado por nacionalidade.nome. Si no se selecciona ninguna opción se muestran todos los jugadores (incluidos los que no tienen nacionalidad). (0,75 ptos)
+    Posición: Filtra por la posición del jugador (xogador.posicion). Se trata de un select múltiple que se rellena con las posiciones de la tabla de equivalencias (el value de cada option es la letra y el texto mostrado es el nombre de la posición). Se mostrarán los jugadores cuya posición sea cualquiera de las seleccionadas. (0,75 ptos)
+
+Al filtrar debemos mantener el campo por el que estamos ordenando.
+
+Los filtros deben combinarse entre ellos y trabajar de forma conjunta. Si los filtros no trabajan de forma conjunta -50% del valor obtenido en los filtros.
+
+Cuando filtramos, los campos deben mostrar los valores por los que estamos filtrando. (-50% por campo que no mantengan el valor)
+
+El listado debe soportar ordenación (2 ptos).
+
+Todas las columnas del listado deben permitir ordenar. Al pulsar sobre la cabecera de una columna, el listado se debe mostrar ordenado ascendentemente por el campo seleccionado. Si se vuelve a pulsar sobre la columna por la que ya estamos ordenando, el sentido cambia a descendente. Si no se ha seleccionado un campo por el que ordenar, ordenaremos por defecto por el campo xogador.numero_licencia de forma ascendente. (1 punto)
+
+Al pulsar una columna para ordenar, debemos mantener los filtros que estaban aplicados y mostrar la página 1. (1 punto)
+
+El listado debe soportar paginación (1,5 puntos).
+Para poder puntuar la paginación es necesario que éste cumpla los siguientes requisitos:
+
+    Los botones de paginación llevan a la página que dicen.
+    Se muestran los registros correspondientes
+    Se mantienen filtros y orden.
+
+Tamaño por defecto 20. Debe mostrar:
+
+    Botón para ir a la primera página. No se muestra o se deshabilita si estamos en la primera página.
+    Botón para ir a la página anterior. No se muestra o se deshabilita si estamos en la primera página.
+    Botón que muestra la página en la que estamos pero que no tiene enlace.
+    Botón para ir a la página siguiente. No se muestra o se deshabilita si estamos en la última página.
+    Botón para ir a la última página. No se muestra o se deshabilita si estamos en la última página.
+
+Debemos mantener el orden y los filtros al pulsar en los botones de paginación.
+
+Se penalizará la existencia de dos valores página en el campo get. (-0,5 puntos).
