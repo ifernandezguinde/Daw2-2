@@ -23,19 +23,19 @@ class TrabajadorModel extends BaseDbModel
         var_dump($trabajadores);
         return $trabajadores;
     }
-    public function getAllTrabajadores(): array
-    {
-        $sql = self::SELECT . self::FROM;
-        $stmt = $this->pdo->query($sql);
-        return $stmt->fetchAll();
-    }
-
-    public function getAllTrabajadoresOrdenados(): array
-    {
-        $sql = self::SELECT . self::FROM . " ORDER BY salarioBruto DESC";
-        $stmt = $this->pdo->query($sql);
-        return $stmt->fetchAll();
-    }
+//    public function getAllTrabajadores(): array
+//    {
+//        $sql = self::SELECT . self::FROM;
+//        $stmt = $this->pdo->query($sql);
+//        return $stmt->fetchAll();
+//    }
+//
+//    public function getAllTrabajadoresOrdenados(): array
+//    {
+//        $sql = self::SELECT . self::FROM . " ORDER BY salarioBruto DESC";
+//        $stmt = $this->pdo->query($sql);
+//        return $stmt->fetchAll();
+//    }
 
     public function getFilterBy(array $filtros): array
     {
