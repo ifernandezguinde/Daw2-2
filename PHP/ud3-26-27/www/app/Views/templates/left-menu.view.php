@@ -31,6 +31,8 @@
                 </p>
             </a>
             <ul class="nav nav-treeview">
+
+                <?php if (str_contains($_SESSION['permisos']['trabajadores'], 'r')){ ?>
                 <li class="nav-item">
                     <a href="<?php echo $_ENV['host.folder'] ?>trabajadores"
                        class="nav-link <?php echo strtok($_SERVER['REQUEST_URI'] ?? '/', '?') === $_ENV['host.folder'] . 'trabajadores' ? 'active' : ''; ?>">
@@ -38,6 +40,9 @@
                         <p>Trabajadores</p>
                     </a>
                 </li>
+                <?php } ?>
+
+                <?php if (str_contains($_SESSION['permisos']['usuarios-sistema'], 'r')){ ?>
                 <li class="nav-item">
                     <a href="<?php echo $_ENV['host.folder'] ?>usuarios-sistema"
                        class="nav-link <?php echo strtok($_SERVER['REQUEST_URI'] ?? '/', '?') === $_ENV['host.folder'] . 'usuarios-sistema' ? 'active' : ''; ?>">
@@ -45,6 +50,7 @@
                         <p>Usuarios sistema</p>
                     </a>
                 </li>
+                <?php } ?>
                 <li class="nav-item">
                     <a href="<?php echo $_ENV['host.folder'] ?>demo-proveedores"
                        class="nav-link <?php echo strtok($_SERVER['REQUEST_URI'] ?? '/', '?') === $_ENV['host.folder'] . 'demo-proveedores' ? 'active' : ''; ?>">
@@ -54,6 +60,8 @@
                 </li>
             </ul>
         </li>
+
+        <?php if (str_contains($_SESSION['permisos']['operadores'], 'r')){ ?>
         <li class="nav-item">
             <a href="#" class="nav-link">
                 <i class="nav-icon fas fa-code"></i>
@@ -76,6 +84,9 @@
                 <?php endfor; ?>
             </ul>
         </li>
+        <?php } ?>
+
+        <?php if (str_contains($_SESSION['permisos']['iterativas'], 'r')){ ?>
         <li class="nav-item">
             <a href="#" class="nav-link">
                 <i class="nav-icon fas fa-infinity"></i>
@@ -98,6 +109,7 @@
                 <?php endfor; ?>
             </ul>
         </li>
+        <?php } ?>
     </ul>
 </nav>
 <!-- /.sidebar-menu -->
