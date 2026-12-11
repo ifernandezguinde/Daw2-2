@@ -23,19 +23,19 @@ class TrabajadorModel extends BaseDbModel
         var_dump($trabajadores);
         return $trabajadores;
     }
-//    public function getAllTrabajadores(): array
-//    {
-//        $sql = self::SELECT . self::FROM;
-//        $stmt = $this->pdo->query($sql);
-//        return $stmt->fetchAll();
-//    }
-//
-//    public function getAllTrabajadoresOrdenados(): array
-//    {
-//        $sql = self::SELECT . self::FROM . " ORDER BY salarioBruto DESC";
-//        $stmt = $this->pdo->query($sql);
-//        return $stmt->fetchAll();
-//    }
+    public function getAllTrabajadores(): array
+    {
+        $sql = self::SELECT . self::FROM;
+        $stmt = $this->pdo->query($sql);
+        return $stmt->fetchAll();
+    }
+
+    public function getAllTrabajadoresOrdenados(): array
+    {
+        $sql = self::SELECT . self::FROM . " ORDER BY salarioBruto DESC";
+        $stmt = $this->pdo->query($sql);
+        return $stmt->fetchAll();
+    }
 
     public function getFilterBy(array $filtros): array
     {
@@ -105,7 +105,7 @@ class TrabajadorModel extends BaseDbModel
             $values = array_merge($values, $countries);
         }
         if ($condiciones !== []) {
-           return new SQLConditions(" WHERE " . implode(" AND ", $condiciones), $values);
+            return new SQLConditions(" WHERE " . implode(" AND ", $condiciones), $values);
         } else {
             return new SQLConditions("", []);
         }
@@ -150,17 +150,19 @@ class TrabajadorModel extends BaseDbModel
         return ($stmt->execute($insertData) && $stmt->rowCount() === 1);
     }
 
-    public function update(array $datos): bool
+    public function edit(string $username, array $datos): bool
     {
-        $sql = "update trabajadores set salarioBruto = :salarioBruto, retencionIRPF = :retencionIRPF, id_rol = :id_rol, id_country = :id_country, activo = :activo 
-                    where username = :username";
+        $sql = "UPDATE trabajadores SET salarioBruto=:salarioBruto, retencionIRPF=:retencionIRPF, activo=:activo, id_rol=:id_rol, id_country=:id_country WHERE username=:username";
+        $updateData = array_filter($datos, fn($key) => in_array($key, $this->allowedFields), ARRAY_FILTER_USE_KEY);
+        $updateData['activo'] = !empty($datos['activo']) ? 1 : 0;
+        $updateData['username'] = $username;
         $stmt = $this->pdo->prepare($sql);
-        return ($stmt->execute($datos));
+        return ($stmt->execute($updateData));
     }
 
     public function delete(string $username): bool
     {
-        $sql = "delete from trabajadores where username = :username";
+        $sql = "DELETE FROM trabajadores WHERE username = :username";
         $stmt = $this->pdo->prepare($sql);
         return ($stmt->execute(['username' => $username]) && $stmt->rowCount() === 1);
     }

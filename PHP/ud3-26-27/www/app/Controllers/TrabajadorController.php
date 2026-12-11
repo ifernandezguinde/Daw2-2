@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Com\Daw2\Controllers;
 
 use Com\Daw2\Core\BaseController;
+use Com\Daw2\Libraries\Mensaje;
 use Com\Daw2\Models\AuxCountriesModel;
 use Com\Daw2\Models\AuxRolModel;
 use Com\Daw2\Models\AuxRolTrabajadorModel;
@@ -66,22 +67,12 @@ class TrabajadorController extends BaseController
         $getPage = $_GET;
         unset($getPage['page']);
         $data['queryParamsPage'] = http_build_query($getPage);
-        $this->view->showViews(array('templates/header.view.php', 'viewPrueba.view.php', 'templates/footer.view.php'), $data);
+        $this->view->showViews(array('templates/header.view.php', 'trabajadores.view.php', 'templates/footer.view.php'), $data);
     }
 
     public function new(array $input = [], array $errores = []): void
     {
-        $data = array(
-            'titulo' => 'Alta trabajador',
-            'breadcrumb' => ['Inicio', 'Trabajadores', 'Alta'],
-            'input' => $input,
-            'errors' => $errores,
-        );
-        $auxTrabajadorRolModel = new AuxRolTrabajadorModel();
-        $data['roles'] = $auxTrabajadorRolModel->getAll();
-        $countriesModel = new AuxCountriesModel();
-        $data['countries'] = $countriesModel->getAll();
-        $this->view->showViews(array('templates/header.view.php', 'trabajadores.edit.php', 'templates/footer.view.php'), $data);
+        $this->renderForm($input, $errores, 'Alta trabajador');
     }
 
     public function doNew(): void
@@ -96,8 +87,12 @@ class TrabajadorController extends BaseController
             $trabajadoresModel = new TrabajadorModel();
             $res = $trabajadoresModel->insert($_POST);
             if ($res !== true) {
+                $mensaje = new Mensaje('Error indeterminado al guardar', Mensaje::ERROR, 'No se pudo guardar');
+                $this->addFlashMessage($mensaje);
                 echo 'Error';
             } else {
+                $mensaje = new Mensaje('Trabajador guardado correctamente', Mensaje::SUCCESS, 'Completado');
+                $this->addFlashMessage($mensaje);
                 if (!isset($_POST['insertar_otro'])) {
                     header('Location: /trabajadores');
                 } else {
@@ -107,67 +102,67 @@ class TrabajadorController extends BaseController
         }
     }
 
-    public function edit(string $username, array $errores = [])
+    public function edit(string $username): void
     {
         $model = new TrabajadorModel();
-        $trabajador = $model->find($username);
-        if ($trabajador == false) {
+        $row = $model->find($username);
+        if ($row !== false) {
+            $this->renderForm(input: $row, titulo: 'Editar trabajador', edicion: true);
+        } else {
             header('Location: /trabajadores');
-            return;
         }
+    }
 
+    public function doEdit(string $username)
+    {
+        $errores = $this->checkTrabajadorForm($_POST, true);
+        if ($errores !== []) {
+            $this->renderForm(
+                filter_var_array($_POST, FILTER_SANITIZE_FULL_SPECIAL_CHARS),
+                $errores,
+                'Editar trabajador'
+            );
+        } else {
+            $trabajadoresModel = new TrabajadorModel();
+            $res = $trabajadoresModel->edit($username, $_POST);
+            if ($res !== true) {
+                $mensaje = new Mensaje('El trabajador no se actualizó correctamente', Mensaje::ERROR, 'No actualizado');
+            } else {
+                if (isset($_POST['insertar_otro'])) {
+                    header('Location: /trabajadores/new');
+                } else {
+                    $mensaje = new Mensaje('Trabajador actualizado correctamente', Mensaje::SUCCESS, 'Actualizado');
+                }
+            }
+            $this->addFlashMessage($mensaje);
+            header('Location: /trabajadores');
+        }
+    }
+
+    private function renderForm(array $input = [], array $errores = [], string $titulo = '', bool $edicion = false): void {
         $data = array(
-            'titulo' => 'Editar Trabajador',
-            'breadcrumb' => ['Inicio', 'Trabajadores', 'Editar'],
-            'input' => $trabajador,
+            'titulo' => $titulo,
+            'breadcrumb' => ['Inicio', 'Trabajadores', 'Alta'],
+            'input' => $input,
             'errors' => $errores,
+            'edicion' => $edicion,
         );
         $auxTrabajadorRolModel = new AuxRolTrabajadorModel();
         $data['roles'] = $auxTrabajadorRolModel->getAll();
         $countriesModel = new AuxCountriesModel();
         $data['countries'] = $countriesModel->getAll();
-
         $this->view->showViews(array('templates/header.view.php', 'trabajadores.edit.php', 'templates/footer.view.php'), $data);
     }
 
-    public function doEdit(string $username): void
-    {
-        $errores = $this->checkTrabajadorForm($_POST, $username);
-        if ($errores !== []) {
-            $this->new(
-                filter_var_array($_POST, FILTER_SANITIZE_FULL_SPECIAL_CHARS),
-                $errores
-            );
-        } else {
-            $trabajadoresModel = new TrabajadorModel();
-            if ($trabajadoresModel->update($_POST) === false) {
-                echo 'no se pudo actualizar';
-            } else {
-                header('Location: /trabajadores');
-            }
-        }
-
-    }
-
-    public function delete(string $username): void
-    {
-        $trabajadoresModel = new TrabajadorModel();
-        if ($trabajadoresModel->delete($username) === false) {
-            echo 'no se pudo eliminar';
-        } else {
-            header('Location: /trabajadores');
-        }
-    }
-
-    private function checkTrabajadorForm(array $datos, string $username = null): array
+    private function checkTrabajadorForm(array $datos, bool $edicion = false): array
     {
         $errores = [];
-        if (empty($datos['username'])) {
-            $errores['username'] = 'Campo obligatorio';
-        } elseif (!preg_match('/^[\p{L}0-9_]{4,50}$/', $datos['username'])) {
-            $errores['username'] = 'Username solo acepta caracteres alfanuméricos y _. Longitud mínima: 4, máxima: 50';
-        } else {
-            if ($username === null) {
+        if (!$edicion) {
+            if (empty($datos['username'])) {
+                $errores['username'] = 'Campo obligatorio';
+            } elseif (!preg_match('/^[\p{L}0-9_]{4,50}$/', $datos['username'])) {
+                $errores['username'] = 'Username solo acepta caracteres alfanuméricos y _. Longitud mínima: 4, máxima: 50';
+            } else {
                 $trabajadorModel = new TrabajadorModel();
                 $trabajador = $trabajadorModel->find($datos['username']);
                 if ($trabajador !== false) {
@@ -216,6 +211,19 @@ class TrabajadorController extends BaseController
             }
         }
         return $errores;
+    }
+
+    public function delete(string $username): void
+    {
+        $model = new TrabajadorModel();
+
+        if ($model->delete($username)) {
+            $mensaje = new Mensaje('Trabajador eliminado correctamente', Mensaje::SUCCESS, 'Completado');
+        } else {
+            $mensaje = new Mensaje("El trabajador $username no ha sido eliminado", Mensaje::ERROR, 'No eliminado');
+        }
+        $this->addFlashMessage($mensaje);
+        header('location: /trabajadores');
     }
 
 }

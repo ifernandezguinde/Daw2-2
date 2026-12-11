@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Com\Daw2\Controllers;
 
 use Com\Daw2\Core\BaseController;
+use Com\Daw2\Libraries\Mensaje;
 use Com\Daw2\Models\AuxRolModel;
 use Com\Daw2\Models\UsuariosSistemaModel;
 
@@ -94,7 +95,7 @@ class UsuariosSistemaController extends BaseController
             self::ROL_ENCARGADO => array_merge($permisos, [
                 'trabajadores' => 'r',
                 'operadores' => 'r',
-                'iterativas' => 'r'
+                'iterativas' => 'r',
             ]),
             self::ROL_STAFF => array_merge($permisos, [
                 'operadores' => 'r',
@@ -126,10 +127,12 @@ class UsuariosSistemaController extends BaseController
         if ($errors === []) {
             $model = new UsuariosSistemaModel();
             if ($model->insert($_POST)) {
-                header('Location: /usuarios-sistema');
+                $mensaje = new Mensaje('Usuario añadido correctamente', Mensaje::SUCCESS, 'Añadido');
             } else {
-                echo 'error';
+                $mensaje = new Mensaje('Error al añadir usuario', Mensaje::SUCCESS, 'No añadido');
             }
+            $this->addFlashMessage($mensaje);
+            header('Location: /usuarios-sistema');
         } else {
             $this->new(filter_var_array($_POST, FILTER_SANITIZE_FULL_SPECIAL_CHARS), $errors);
         }
@@ -166,23 +169,27 @@ class UsuariosSistemaController extends BaseController
             $model = new UsuariosSistemaModel();
             $ok = (empty($POST['password'])) ? $model->edit($idUsuario, $_POST) : $model->edit($idUsuario, $_POST) && $model->changePass($idUsuario, $_POST['password']);
             if ($ok) {
-                header('Location: /usuarios-sistema');
+                $mensaje = new Mensaje('Usuario editado correctamente', Mensaje::SUCCESS, 'Editado');
             } else {
-                echo 'error';
+                $mensaje = new Mensaje('Usuario no editado correctamente', Mensaje::ERROR, 'No editado');
             }
         } else {
             $this->edit($idUsuario, filter_var_array($_POST, FILTER_SANITIZE_FULL_SPECIAL_CHARS), $errors);
         }
+        $this->addFlashMessage($mensaje);
+        header('Location: /usuarios-sistema');
     }
 
     public function baja(int $idUsuario): void
     {
         $model = new UsuariosSistemaModel();
         if ($model->baja($idUsuario)) {
-            header('Location: /usuarios-sistema');
+            $mensaje = new Mensaje('Usuario dado de baja correctamente', Mensaje::SUCCESS, 'Baja');
         } else {
-            //TODO mostrar error
+            $mensaje = new Mensaje('Error al dar de baja', Mensaje::ERROR, 'Error baja');
         }
+        $this->addFlashMessage($mensaje);
+        header('Location: /usuarios-sistema');
     }
 
     public function checkUsuarioForm(array $data, int $idUsuario = -1): array
