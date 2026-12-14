@@ -9,7 +9,9 @@
                 </div>
                 <!-- Card Body -->
                 <div class="card-body">
-                    <input type="hidden" name="order" value="<?php echo $order; ?>"/>
+                    <input type="hidden" name="order" value="<?php use Com\Daw2\Models\ProveedoresModel;
+
+                    echo $order; ?>"/>
                     <div class="row">
                         <div class="col-12 col-lg-4">
                             <div class="mb-3">
@@ -132,21 +134,27 @@
                     <?php
                     foreach ($proveedor as $proveedor) {
                         ?>
+                            <?php $codig = echo $proveedor['codigo'] ?></php>
                         <tr >
                             <td><?php echo $proveedor['cif'] ?></td>
                             <td><?php echo $proveedor['codigo'] ?></td>
-                            <td><?php echo $proveedor['retencionIRPF'] ?>%</td>
-                            <td><?php echo mb_convert_case($trabajador['nombre_rol'], MB_CASE_TITLE_SIMPLE, "UTF-8"); ?></td>
-                            <td><?php echo $trabajador['country_name'] ?></td>
+                            <td><?php echo $proveedor['nombre'] ?></td>
+                            <td><?php echo $proveedor['teléfono'] ?></td>
+                            <td><?php echo $proveedor['country_name'] ?></td>
+                            <td><?php $model = new ProveedoresModel();
+                                echo $proveedor['numero_productos'] = $model->getProveedores($codig) ?></td>
                             <td>
-                                <?php if (str_contains($_SESSION['permisos']['trabajadores'], 'w')) { ?>
-                                    <a href="trabajadores/edit/<?php echo $trabajador['username'] ?>"
-                                       class="btn btn-success ml-2"><i class="fas fa-edit"></i></a>
-                                <?php } ?>
-                                <?php if (str_contains($_SESSION['permisos']['trabajadores'], 'd')) { ?>
-                                    <a href="trabajadores/delete/<?php echo $trabajador['username'] ?>"
-                                       class="btn btn-danger"><i class="fas fa-trash"></i></a>
-                                <?php } ?>
+                                <a href="proveedores/edit/<?php echo $proveedor['nombre'] ?>"
+                                   class="btn btn-default ml-2"><i class="fa-regular fa-globe-pointer"></i></a>
+
+                                <a href="proveedores/edit/<?php echo $proveedor['nombre'] ?>"
+                                   class="btn btn-default ml-2"><i class="fa-regular fa-envelope-open-text"></i></a>
+
+                                <a href="proveedores/edit/<?php echo $proveedor['nombre'] ?>"
+                                   class="btn btn-success ml-2"><i class="fas fa-edit"></i></a>
+
+                                <a href="proveedores/delete/<?php echo $proveedor['nombre'] ?>"
+                                   class="btn btn-danger"><i class="fas fa-trash"></i></a>
                             </td>
                         </tr>
                         <?php

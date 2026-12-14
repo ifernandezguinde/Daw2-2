@@ -330,6 +330,14 @@ class FrontController
                     },
                     'post'
                 );
+                Route::add(
+                    '/proveedores',
+                    function () {
+                        $controlador = new \Com\Daw2\Controllers\proveedoresController();
+                        $controlador->index();
+                    },
+                    'get'
+                );
             }
             if (str_contains($_SESSION['permisos']['usuarios-sistema'], 'd')) {
 
@@ -354,6 +362,7 @@ class FrontController
                     $controller->error405();
                 }
             );
+
         } else {
             Route::add(
                 '/login',
