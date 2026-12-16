@@ -217,6 +217,14 @@ class FrontController
                 'get'
             );
             Route::add(
+                '/proveedores',
+                function () {
+                    $controlador = new \Com\Daw2\Controllers\ProveedoresController();
+                    $controlador->getByFilters();
+                },
+                'get'
+            );
+            Route::add(
                 '/todos-trabajadores',
                 function () {
                     $controlador = new \Com\Daw2\Controllers\TrabajadorController();
@@ -330,14 +338,6 @@ class FrontController
                     },
                     'post'
                 );
-                Route::add(
-                    '/proveedores',
-                    function () {
-                        $controlador = new \Com\Daw2\Controllers\proveedoresController();
-                        $controlador->index();
-                    },
-                    'get'
-                );
             }
             if (str_contains($_SESSION['permisos']['usuarios-sistema'], 'd')) {
 
@@ -350,6 +350,40 @@ class FrontController
                     'get'
                 );
             }
+//            if (str_contains($_SESSION['permisos']['proveedores'], 'w')) {
+                Route::add(
+                    '/proveedores/new',
+                    function () {
+                        $controlador = new \Com\Daw2\Controllers\ProveedoresController();
+                        $controlador->newProveedor();
+                    },
+                    'get'
+                );
+                Route::add(
+                    '/proveedores/new',
+                    function () {
+                        $controlador = new \Com\Daw2\Controllers\ProveedoresController();
+                        $controlador->doNewProveedor();
+                    },
+                    'post'
+                );
+//                Route::add(
+//                    '/proveedores/edit',
+//                    function () {
+//                        $controlador = new \Com\Daw2\Controllers\ProveedoresController();
+//                        $controlador->editProveedor((string)$cif);
+//                    },
+//                    'get'
+//                );
+//                Route::add(
+//                    '/usuarios-sistema/edit/([0-9]+)',
+//                    function ($id) {
+//                        $controlador = new \Com\Daw2\Controllers\UsuariosSistemaController();
+//                        $controlador->doEdit((int)$id);
+//                    },
+//                    'post'
+//                );
+//            }
             Route::pathNotFound(
                 function () {
                     $controller = new \Com\Daw2\Controllers\ErroresController();
@@ -362,7 +396,6 @@ class FrontController
                     $controller->error405();
                 }
             );
-
         } else {
             Route::add(
                 '/login',
