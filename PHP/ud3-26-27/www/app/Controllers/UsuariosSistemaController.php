@@ -83,19 +83,22 @@ class UsuariosSistemaController extends BaseController
             'trabajadores' => '',
             'usuarios-sistema' => '',
             'operadores' => '',
-            'iterativas' => ''
+            'iterativas' => '',
+            'proveedores' => ''
         ];
         return match ($idRol) {
             self::ROL_ADMIN => array_merge($permisos, [
                 'trabajadores' => 'rwd',
                 'usuarios-sistema' => 'rwd',
                 'operadores' => 'r',
-                'iterativas' => 'r'
+                'iterativas' => 'r',
+                'proveedores' => 'rwd',
             ]),
             self::ROL_ENCARGADO => array_merge($permisos, [
                 'trabajadores' => 'r',
                 'operadores' => 'r',
                 'iterativas' => 'r',
+                'proveedores' => 'r',
             ]),
             self::ROL_STAFF => array_merge($permisos, [
                 'operadores' => 'r',

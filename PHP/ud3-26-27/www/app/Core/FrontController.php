@@ -217,14 +217,6 @@ class FrontController
                 'get'
             );
             Route::add(
-                '/proveedores',
-                function () {
-                    $controlador = new \Com\Daw2\Controllers\ProveedoresController();
-                    $controlador->getByFilters();
-                },
-                'get'
-            );
-            Route::add(
                 '/todos-trabajadores',
                 function () {
                     $controlador = new \Com\Daw2\Controllers\TrabajadorController();
@@ -350,6 +342,16 @@ class FrontController
                     'get'
                 );
             }
+//            if (str_contains($_SESSION['permisos']['proveedores'], 'r')) {
+                Route::add(
+                    '/proveedores',
+                    function () {
+                        $controlador = new \Com\Daw2\Controllers\ProveedoresController();
+                        $controlador->getByFilters();
+                    },
+                    'get'
+                );
+//            }
 //            if (str_contains($_SESSION['permisos']['proveedores'], 'w')) {
                 Route::add(
                     '/proveedores/new',
@@ -367,22 +369,32 @@ class FrontController
                     },
                     'post'
                 );
-//                Route::add(
-//                    '/proveedores/edit',
-//                    function () {
-//                        $controlador = new \Com\Daw2\Controllers\ProveedoresController();
-//                        $controlador->editProveedor((string)$cif);
-//                    },
-//                    'get'
-//                );
-//                Route::add(
-//                    '/usuarios-sistema/edit/([0-9]+)',
-//                    function ($id) {
-//                        $controlador = new \Com\Daw2\Controllers\UsuariosSistemaController();
-//                        $controlador->doEdit((int)$id);
-//                    },
-//                    'post'
-//                );
+                Route::add(
+                    '/proveedores/edit/([a-zA-Z][0-9]{7}[a-zA-Z])',
+                    function ($cif) {
+                        $controlador = new \Com\Daw2\Controllers\ProveedoresController();
+                        $controlador->editProveedor((string)$cif);
+                    },
+                    'get'
+                );
+                Route::add(
+                    '/proveedores/edit/([a-zA-Z][0-9]{7}[a-zA-Z])',
+                    function ($cif) {
+                        $controlador = new \Com\Daw2\Controllers\ProveedoresController();
+                        $controlador->doEditProveedor((string)$cif);
+                    },
+                    'post'
+                );
+//            }
+//            if (str_contains($_SESSION['permisos']['proveedores'], 'd')) {
+                Route::add(
+                    '/proveedores/delete/([a-zA-Z][0-9]{7}[a-zA-Z])',
+                    function ($cif) {
+                        $controlador = new \Com\Daw2\Controllers\ProveedoresController();
+                        $controlador->delete((string)$cif);
+                    },
+                    'get'
+                );
 //            }
             Route::pathNotFound(
                 function () {

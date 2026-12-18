@@ -76,7 +76,7 @@ declare(strict_types=1);
                 <div class="col-12 col-sm-6">
                     <div class="form-group">
                         <label for="telefono">Teléfono:</label>
-                        <input type="number" class="form-control"
+                        <input type="text" class="form-control"
                                name="telefono" id="telefono"
                                value="<?php
                                echo $input['telefono'] ?? ''; ?>"

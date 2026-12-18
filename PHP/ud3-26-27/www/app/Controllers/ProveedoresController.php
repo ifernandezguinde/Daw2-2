@@ -52,7 +52,7 @@ class ProveedoresController extends BaseController
     {
         $data = [];
         $data['titulo'] = 'Proveedor ' . $cif;
-        $data['countries'] = (new AuxCountryModel())->getAll();
+        $data['countries'] = (new AuxCountriesModel())->getAll();
         $modelo = new \Com\Daw2\Models\ProveedoresModel();
         if ($input === []) {
             $input = $modelo->find($cif);
@@ -187,7 +187,7 @@ class ProveedoresController extends BaseController
             $errores['direccion'] = "Campo obligatorio";
         }
 
-        if (!empty($data['telefono']) && !preg_match("/[0-9+]{9,12}/", $data['telefono'])) {
+        if (!empty($data['telefono']) && !preg_match("/(^[0-9]{9}$)|(^\+[0-9]{-11}$)/", $data['telefono'])) {
             $errores['telefono'] = "El telefono debe tener un formato válido";
         }
         return $errores;
